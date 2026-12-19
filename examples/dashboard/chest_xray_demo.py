@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Optional, Tuple
+from typing import Optional
 
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+
+from loaders import chest_xray_dataset
 
 from drift_autopsy.core.chest_xray_pipeline import XrayAnalysisResult, run_xray_analysis
 from drift_autopsy.rca.grad_cam import (
@@ -43,30 +44,6 @@ def _pipeline_dot() -> str:
 def _shows(text: str) -> None:
     with st.container(border=True):
         st.markdown(f"**What the data shows.** {text}")
-
-
-def _resolve_local_dataset() -> Tuple[Optional[Path], Optional[Path]]:
-    """Auto-resolve local Chest X-ray dataset directory and metadata CSV."""
-    root = Path.cwd()
-    candidate_dirs = [
-        root / "data" / "chest X ray" / "sample" / "images",
-        root / "data" / "chest X ray" / "images",
-        root / "data" / "chest X ray" / "sample",
-        root / "data" / "chest X ray",
-        root / "dataset" / "sample" / "images",
-        root / "dataset" / "images",
-        root / "dataset" / "sample",
-        root / "dataset",
-    ]
-    candidate_csvs = [
-        root / "data" / "chest X ray" / "sample_labels.csv",
-        root / "data" / "chest X ray" / "sample" / "sample_labels.csv",
-        root / "dataset" / "sample_labels.csv",
-        root / "dataset" / "sample" / "sample_labels.csv",
-    ]
-    dataset_dir = next((p for p in candidate_dirs if p.exists() and p.is_dir()), None)
-    metadata_csv = next((p for p in candidate_csvs if p.exists() and p.is_file()), None)
-    return dataset_dir, metadata_csv
 
 
 def _detector_bar_chart(result: XrayAnalysisResult) -> go.Figure:
@@ -202,7 +179,7 @@ def render() -> None:
         "CBPE proxy accuracy, OOD scoring, and CNN Grad-CAM saliency maps."
     )
 
-    default_dir, default_csv = _resolve_local_dataset()
+    default_dir, default_csv = chest_xray_dataset()
 
     with st.sidebar:
         st.divider()

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -68,6 +68,30 @@ def benchmark_path(dataset: str, design: str, model: str) -> Path:
 def load(path: Path) -> Optional[Dict[str, Any]]:
     path = Path(path)
     return json.loads(path.read_text()) if path.exists() else None
+
+
+def chest_xray_dataset() -> Tuple[Optional[Path], Optional[Path]]:
+    """Auto-resolve local Chest X-ray dataset directory and metadata CSV."""
+    root = Path.cwd()
+    candidate_dirs = [
+        root / "data" / "chest X ray" / "sample" / "images",
+        root / "data" / "chest X ray" / "images",
+        root / "data" / "chest X ray" / "sample",
+        root / "data" / "chest X ray",
+        root / "dataset" / "sample" / "images",
+        root / "dataset" / "images",
+        root / "dataset" / "sample",
+        root / "dataset",
+    ]
+    candidate_csvs = [
+        root / "data" / "chest X ray" / "sample_labels.csv",
+        root / "data" / "chest X ray" / "sample" / "sample_labels.csv",
+        root / "dataset" / "sample_labels.csv",
+        root / "dataset" / "sample" / "sample_labels.csv",
+    ]
+    dataset_dir = next((p for p in candidate_dirs if p.exists() and p.is_dir()), None)
+    metadata_csv = next((p for p in candidate_csvs if p.exists() and p.is_file()), None)
+    return dataset_dir, metadata_csv
 
 
 def feature_label(code: str) -> str:

@@ -17,6 +17,8 @@ Diagnosis System**.
 
 ## What it does
 
+![Architecture of the pipeline](docs/architecture/architecture.png)
+
 | Stage | Method |
 |---|---|
 | Accuracy estimate | CBPE: histogram-binning map from confidence to accuracy, fitted on held-out labeled data; baselines average confidence, DoC, ATC |
@@ -87,7 +89,8 @@ they are tested with count-based statistics.
 ```
 
 It walks through the pipeline step by step over the JSON reports in `outputs/`,
-with charts and generated plain-language notes, and includes an interactive
+with charts and generated plain-language notes. When the NIH Chest X-ray sample
+is on disk (see Data below), it also shows an interactive
 **Chest X-ray (drift & RCA)** tab (`examples/dashboard/chest_xray_demo.py`) for
 running live autoencoder reconstruction, 32-D latent drift detection (MMD, KS,
 PSI, Holm-corrected localization), CBPE, OOD scoring, CNN Grad-CAM saliency

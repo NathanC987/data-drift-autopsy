@@ -1,0 +1,13 @@
+# For the hosted dashboard (Streamlit Community Cloud reads this file).
+# No PyTorch: only the Chest X-ray tab needs it and its dataset is not in the repository.
+streamlit==1.54.0
+plotly==6.5.2
+numpy==2.4.2
+pandas==2.3.3
+scipy==1.17.0
+scikit-learn==1.8.0
+pydantic==2.12.5
+pyyaml>=6.0
+structlog==25.5.0
+joblib>=1.3
+threadpoolctl>=3.1

@@ -1,6 +1,7 @@
 """Data Drift Autopsy dashboard.
 
-Four tabs, each told in pipeline order. The three real drift studies (ACS,
+Four tabs, each told in pipeline order, plus the live Chest X-ray tab when its
+dataset is on disk. The three real drift studies (ACS,
 CLEAR-10, gas sensor) follow the architecture (setup and results; proxy
 performance, detection and localization; root cause and drift type;
 reliability; remediation triage). The benchmark follows the injection
@@ -19,9 +20,9 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))   # hosted copy: package not installed
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import charts as C  # noqa: E402
-import chest_xray_demo  # noqa: E402
 import loaders as L  # noqa: E402
 import narrative as N  # noqa: E402
 
@@ -709,13 +710,11 @@ def main() -> None:
     concepts = load(str(L.DEFAULT_PATHS["concepts"]))
     cam = load(str(L.DEFAULT_PATHS["cam"]))
     summary = load(str(L.DEFAULT_PATHS["benchmark_summary"]))
-    tabs = st.tabs([
-        "ACS (census)",
-        "CLEAR-10 (images)",
-        "Gas sensor array",
-        "Injection benchmark",
-        "Chest X-ray (drift & RCA)",
-    ])
+    names = ["ACS (census)", "CLEAR-10 (images)", "Gas sensor array", "Injection benchmark"]
+    has_xray = L.chest_xray_dataset()[0] is not None
+    if has_xray:
+        names.append("Chest X-ray (drift & RCA)")
+    tabs = st.tabs(names)
     with tabs[0]:
         acs_tab()
     with tabs[1]:
@@ -724,8 +723,11 @@ def main() -> None:
         gas_tab()
     with tabs[3]:
         benchmark_tab(summary)
-    with tabs[4]:
-        chest_xray_demo.render()
+    if has_xray:
+        import chest_xray_demo      # needs PyTorch, which the hosted copy does not install
+
+        with tabs[4]:
+            chest_xray_demo.render()
 
 
 main()
